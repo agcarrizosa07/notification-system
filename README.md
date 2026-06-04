@@ -63,7 +63,7 @@ make running PostgreSQL locally straightforward.
 
 **1. Clone the repository**
 ```bash
-git clone <repository-url>
+git clone <https://github.com/agcarrizosa07/notification-system.git>
 cd notification-system
 ```
 
