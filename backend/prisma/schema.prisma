@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // error caused by prismaschema not recognizing the env variable, but it works fine when running the app
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  Sports
+  Finance
+  Movies
+}
+
+enum Channel {
+  Email
+  SMS
+  Push
+}
+
+enum Status {
+  Pending
+  Sent
+  Failed
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  phoneNumber   String         @unique
+  subscribed    Category[]
+  channels      Channel[]
+
+  notificationLogs NotificationLog[]
+}
+
+model Message {
+  id          Int       @id @default(autoincrement())
+  category    Category
+  body        String
+  timeStamp   DateTime  @default(now())
+
+  notificationLogs NotificationLog[]
+}
+
+model NotificationLog {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  messageId   Int
+  channel     Channel
+  category    Category
+  status      Status    @default(Pending)
+  createdAt   DateTime  @default(now())
+  sentAt      DateTime?
+
+  @@unique([userId, messageId, channel])
+  
+  user        User      @relation(fields: [userId], references: [id])
+  message     Message   @relation(fields: [messageId], references: [id])
+}
